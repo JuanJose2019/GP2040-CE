@@ -26,8 +26,7 @@ public:
     virtual std::string name() { return I2CAnalog1115Name; }
 private:
     ADS1115Device * ads;
-    float current_raw_x[2];
-		float current_raw_y[2];
+    float raw_channels[4];
 
 		int channelHop;
 		uint32_t nextTimer;

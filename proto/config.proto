@@ -512,6 +512,10 @@ message AnalogADS1256Options
 message AnalogADS1115Options
 {
     optional bool enabled = 1;
+    optional int32 channelLeftX = 2 [default = 0];
+    optional int32 channelLeftY = 3 [default = 1];
+    optional int32 channelRightX = 4 [default = 2];
+    optional int32 channelRightY = 5 [default = 3];
 }
 
 message DualDirectionalOptions

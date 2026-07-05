@@ -140,6 +140,7 @@ class ADS1115 {
 public:
   // Constructor modificado para recibir el bus I2C de PicoPeripherals
   ADS1115(PeripheralI2C *i2c, uint8_t addr = ADS1115_ADDRESS);
+  virtual ~ADS1115() = default;
 
   // Métodos públicos
   void init(); // Reemplaza a 'begin'

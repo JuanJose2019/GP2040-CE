@@ -19,12 +19,9 @@ bool I2CAnalog1115Input::available() {
 }
 
 void I2CAnalog1115Input::setup() {
-	const AnalogADS1115Options& options = Storage::getInstance().getAddonOptions().analogADS1115Options;
-
 	ads = new ADS1115Device(PeripheralManager::getInstance().getI2C(i2c_block), i2c_address);
 
-	memset(&current_raw_x, 0, sizeof(current_raw_x));
-	memset(&current_raw_y, 0, sizeof(current_raw_y));
+	memset(raw_channels, 0, sizeof(raw_channels));
 	channelHop = 0;
 	nextTimer = getMillis();
 
@@ -38,30 +35,31 @@ void I2CAnalog1115Input::setup() {
 
 void I2CAnalog1115Input::process() {
 	if (nextTimer < getMillis()) {
-		if (ads->conversionComplete()) {
-			int16_t readValue = ads->getLastConversionResults();
-			float result = ads->computeVolts(readValue) / 3.3f;
-			if (channelHop == 0) {
-				current_raw_x[0] = result;
-				ads->startADCReading(ADS1115_REG_CONFIG_MUX_SINGLE_1, false);
-			} else if (channelHop == 1) {
-				current_raw_y[0] = result;
-				ads->startADCReading(ADS1115_REG_CONFIG_MUX_SINGLE_2, false);
-			} else if (channelHop == 2) {
-				current_raw_x[1] = result;
-				ads->startADCReading(ADS1115_REG_CONFIG_MUX_SINGLE_3, false);
-			} else if (channelHop == 3) {
-				current_raw_y[1] = result;
-				ads->startADCReading(ADS1115_REG_CONFIG_MUX_SINGLE_0, false);
-			}
-			channelHop = (channelHop + 1) % 4; // Loop 0-3
-			nextTimer = getMillis() + 1; // interval for read (we can't be too fast)
-		}
-	}
+			if (ads->conversionComplete()) {
+					// Guardamos el voltaje directamente en su número de canal (0, 1, 2 o 3)
+					raw_channels[channelHop] = ads->computeVolts(ads->getLastConversionResults()) / 3.3f;
 
+					// Avanzamos al siguiente
+					channelHop = (channelHop + 1) % 4;
+
+					// Le pedimos al chip que lea el siguiente
+					// (Asumiendo que MUX_0 es 0x4000, MUX_1 es 0x5000, etc. Revisa los nombres en ADS1115.h)
+					if (channelHop == 0) ads->startADCReading(ADS1115_REG_CONFIG_MUX_SINGLE_0, false);
+					if (channelHop == 1) ads->startADCReading(ADS1115_REG_CONFIG_MUX_SINGLE_1, false);
+					if (channelHop == 2) ads->startADCReading(ADS1115_REG_CONFIG_MUX_SINGLE_2, false);
+					if (channelHop == 3) ads->startADCReading(ADS1115_REG_CONFIG_MUX_SINGLE_3, false);
+
+					nextTimer = getMillis() + 1;
+			}
+	}
+// Leemos tu nueva configuración dinámica de config.proto
+	const AnalogADS1115Options& options = Storage::getInstance().getAddonOptions().analogADS1115Options;
+
+	// Asignamos según lo que el usuario decida (por ahora usará tus default 0, 1, 2, 3)
 	Gamepad * gamepad = Storage::getInstance().GetGamepad();
-	gamepad->state.lx = (uint16_t)(65535.f * current_raw_x[0]);
-	gamepad->state.ly = (uint16_t)(65535.f * current_raw_y[0]);
-	gamepad->state.rx = (uint16_t)(65535.f * current_raw_x[1]);
-	gamepad->state.ry = (uint16_t)(65535.f * current_raw_y[1]);
+	gamepad->state.lx = (uint16_t)(65535.f * raw_channels[options.channelLeftX]);
+	gamepad->state.ly = (uint16_t)(65535.f * raw_channels[options.channelLeftY]);
+	gamepad->state.rx = (uint16_t)(65535.f * raw_channels[options.channelRightX]);
+	gamepad->state.ry = (uint16_t)(65535.f * raw_channels[options.channelRightY]);
 }
+
