@@ -3,7 +3,7 @@
 
 #include <vector>
 #include "i2cdevicebase.h"
-#include "ADS1115.h"
+#include "interfaces/i2c/ads1115/ADS1115.h"
 
 // Esta clase une "Tu Driver" + "La Base de GP2040"
 class ADS1115Device : public ADS1115, public I2CDeviceBase {

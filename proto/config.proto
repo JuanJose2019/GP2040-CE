@@ -497,6 +497,7 @@ message AnalogADS1219Options
     optional int32 deprecatedI2cSpeed = 6 [deprecated = true];
 }
 
+
 message AnalogADS1256Options
 {
     optional bool enabled = 1;
@@ -506,6 +507,11 @@ message AnalogADS1256Options
     optional int32 drdyPin = 4;
     optional float avdd = 5;
     optional bool enableTriggers = 6;
+}
+
+message AnalogADS1115Options
+{
+    optional bool enabled = 1;
 }
 
 message DualDirectionalOptions
@@ -916,6 +922,8 @@ message AddonOptions
     optional GamepadUSBHostOptions gamepadUSBHostOptions = 28;
     optional TG16Options tg16Options = 29;
     optional HETriggerOptions heTriggerOptions = 30;
+		optional AnalogADS1115Options analogADS1115Options = 31;
+
 }
 
 message MigrationHistory
